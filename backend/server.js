@@ -8,7 +8,7 @@ const pool = require('./db');
 
 const app = express();
 
-app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 app.use(express.json({ limit: '16kb' }));
 
 // API kontrolu
@@ -631,7 +631,7 @@ async function startServer() {
 
         console.log('PostgreSQL baglantisi basarili!');
 
-        app.listen(PORT, '127.0.0.1', () => {
+        app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
             console.log(`Sunucu calisiyor: http://localhost:${PORT}`);
         });
 

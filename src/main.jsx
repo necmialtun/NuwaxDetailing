@@ -7,7 +7,7 @@ const dayISO=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-
 const dateLabel=(s)=>new Date(`${s}T12:00:00`).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'});
 const toMin=(s)=>Number(s.slice(0,2))*60+Number(s.slice(3,5));
 const storage=(key,initial)=>{try{return JSON.parse(localStorage.getItem(key))??initial}catch{return initial}};
-const API='http://localhost:5000/api';
+const API=import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 function App(){
  const [user,setUser]=useState(null);
  const [token,setToken]=useState('');
@@ -122,7 +122,7 @@ const [loading,setLoading]=useState(true);
 const [apiError,setApiError]=useState('');
 useEffect(()=>{
  const controller=new AbortController();
- fetch('http://localhost:5000/api/services',{signal:controller.signal})
+ fetch(API+'/services',{signal:controller.signal})
  .then(r=>{if(!r.ok)throw new Error('API hatasi');return r.json()})
  .then(rows=>{
  const keys={1:'exterior',2:'wash',3:'detail',4:'polish',5:'coat'};
@@ -263,5 +263,4 @@ return <div className="shell">{page==='home'?<><Header/><section className="hero
  {!adminRows.length?<p className="muted">Henüz randevu yok.</p>:adminRows.map(a=><div key={a.id} className="card p-4 space-y-2 text-sm"><div className="flex justify-between gap-2"><b>{a.full_name}</b><span className="text-xs text-blue-700">#{a.id}</span></div><p>{a.phone||'Telefon belirtilmedi'}</p><p>{formatDate(a.start_time)}</p><p>{formatTime(a.start_time)} – {formatTime(a.end_time)}</p><p>{a.service_name}</p><p>{a.plate} · {a.brand} {a.model}</p><p>{money(a.total_price)}</p><p className="font-semibold text-blue-700">{statuses[a.status]||a.status}</p>{a.notes&&<p className="muted">Not: {a.notes}</p>}<div className="flex flex-wrap gap-2 mt-3">{(a.status==='pending'?[['confirmed','Onayla'],['cancelled','İptal Et']]:a.status==='confirmed'?[['in_progress','İşleme Başla'],['cancelled','İptal Et']]:a.status==='in_progress'?[['completed','Tamamla ve Puan Yükle']]:[]).filter(([status])=>!a.is_reward||status!=='cancelled').map(([status,label])=><button key={status} className={status==='cancelled'?'btn-outline text-red-600':'btn'} disabled={adminAction!==null||adminBusy} onClick={()=>changeStatus(a.id,status)}>{adminAction===a.id?'Bekleyin...':label}</button>)}</div></div>)}</>}
  <p className="muted text-xs">Puanlar yalnızca ücretli hizmet tamamlandığında yüklenir.</p></div></>:null}
 {page==='appointments'&&user?<><Header title="Randevularım"/><div className="p-5 space-y-3"><button className="text-blue-600 text-sm" disabled={listBusy||cancelBusy!==null} onClick={()=>setRefresh(v=>v+1)}>Yenile</button>{listError&&<p className="text-red-600" role="alert">{listError}</p>}{listBusy?<p>Randevular yükleniyor...</p>:!appointments.length&&!listError?<p className="muted">Henüz randevunuz yok.</p>:appointments.map(a=><div className="card p-4 space-y-2 text-sm" key={a.id}><b>{formatDate(a.start_time)}</b><p>{formatTime(a.start_time)} – {formatTime(a.end_time)}</p><p>{a.service_name}</p><p>{a.plate} · {a.brand} {a.model}</p><p>{money(a.total_price)}</p><p className="font-semibold text-blue-700">{statuses[a.status]||a.status}</p>{['pending','confirmed'].includes(a.status)&&Date.parse(a.start_time)>Date.now()&&<button className="btn-outline text-red-600" disabled={cancelBusy!==null} onClick={()=>cancelAppointment(a.id)}>{cancelBusy===a.id?'İptal ediliyor...':'İptal Et'}</button>}</div>)}<button className="btn w-full" disabled={cancelBusy!==null} onClick={()=>begin()}>Yeni Randevu Al</button></div></>:null}<Bottom/></div>}
-
 createRoot(document.getElementById('root')).render(<App/>);
