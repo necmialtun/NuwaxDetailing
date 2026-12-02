@@ -1,10 +1,20 @@
-﻿# NuWax Detailing
+# NuWax Detailing – Araç Bakım, Randevu ve Müşteri Sadakat Sistemi
 
-Mobil öncelikli, full-stack araç bakım, randevu ve müşteri sadakat yönetim sistemi.
+Mobil öncelikli, full-stack araç bakım, randevu ve müşteri sadakat yönetim platformu.
 
-## Projenin Amacı
+## Proje Hakkında
 
-NuWax Detailing, araç bakım ve detaylı temizlik işletmelerinin randevu süreçlerini dijitalleştirmek, müşteri memnuniyetini artırmak ve işletme yönetimini kolaylaştırmak amacıyla geliştirilmiştir.
+NuWax Detailing; araç yıkama, detaylı temizlik, pasta cila ve boya koruma hizmetleri sunan bir firmadır.
+
+Bu proje, **NuWax Detailing firmasının dijitalleşme ve müşteri yönetimi süreçlerini geliştirme talebi doğrultusunda Necmi Altun tarafından geliştirilmektedir.**
+
+Projenin temel amacı, firmanın sunduğu hizmetleri dijital ortama taşımak; müşterilerin çevrimiçi randevu oluşturmasını, araçlarını sisteme kaydetmesini ve sadakat puanlarından yararlanmasını sağlamaktır.
+
+Uygulama mobil öncelikli olarak tasarlanmış, internet üzerinden erişilebilir şekilde yayınlanmıştır. Geliştirme, test ve iyileştirme çalışmaları devam etmektedir.
+
+## Canlı Uygulama
+
+**Web sitesi:** https://nuwax-detailing.vercel.app/
 
 ## Proje Özellikleri
 
@@ -31,13 +41,21 @@ NuWax Detailing, araç bakım ve detaylı temizlik işletmelerinin randevu süre
 | Veritabanı | PostgreSQL |
 | Kimlik Doğrulama | JWT, bcrypt |
 | API Mimarisi | REST API |
+| Güvenlik | express-rate-limit |
 | Versiyon Kontrolü | Git, GitHub |
+| Frontend Yayınlama | Vercel |
+| Backend Yayınlama | Render |
+| Veritabanı Barındırma | Neon |
 
 ## Sistem Mimarisi
 
-React Frontend -> Express REST API -> PostgreSQL
+React Frontend → Express REST API → PostgreSQL
 
-Proje, frontend, backend ve veritabanı katmanlarından oluşmaktadır.
+Proje üç temel katmandan oluşmaktadır:
+
+- **Frontend:** Kullanıcı arayüzü ve istemci tarafındaki işlemler.
+- **Backend:** İş mantığı, kimlik doğrulama ve API işlemleri.
+- **Veritabanı:** İlişkisel veri saklama ve veri bütünlüğü.
 
 ## Veritabanı Tasarımı
 
@@ -53,7 +71,7 @@ PostgreSQL üzerinde 7 ilişkisel tablo oluşturulmuştur.
 | blocked_times | Kullanıma kapatılan saatler |
 | loyalty_transactions | Sadakat puanı hareketleri |
 
-Veri bütünlüğünü sağlamak amacıyla:
+Veri bütünlüğünü sağlamak amacıyla aşağıdaki yapılar kullanılmıştır:
 
 - Primary Key
 - Foreign Key
@@ -61,20 +79,22 @@ Veri bütünlüğünü sağlamak amacıyla:
 - Check Constraint
 - Exclusion Constraint
 
-yapıları kullanılmıştır.
-
-Randevu çakışmaları veritabanı seviyesinde engellenmektedir.
+Randevu çakışmalarının veritabanı seviyesinde engellenmesi hedeflenmiştir.
 
 ## Güvenlik
+
+Uygulamada kullanılan güvenlik önlemleri:
 
 - bcrypt ile parola hashleme
 - JWT ile oturum doğrulama
 - Sunucu taraflı yetkilendirme
 - Parametreli SQL sorguları
 - Ortam değişkenleri ile gizli bilgi yönetimi
+- Kimlik doğrulama işlemlerinde Rate Limiting
+- Kullanıcı girdilerinin doğrulanması
 - Veritabanı seviyesinde randevu çakışma kontrolü
 
-Gerçek kullanıcı verileri ve gizli bağlantı bilgileri GitHub deposuna dahil edilmemiştir.
+Gerçek kullanıcı bilgileri ve gizli bağlantı bilgileri GitHub deposuna dahil edilmemelidir.
 
 ## Kurulum
 
@@ -82,12 +102,12 @@ Gerçek kullanıcı verileri ve gizli bağlantı bilgileri GitHub deposuna dahil
 
 - Node.js
 - npm
-- PostgreSQL 18
+- PostgreSQL
 - Git
 
 ### 2. Veritabanı Kurulumu
 
-PostgreSQL üzerinde nuwaxdetailing isimli boş bir veritabanı oluşturun.
+PostgreSQL üzerinde `nuwaxdetailing` isimli boş bir veritabanı oluşturun.
 
 ```bash
 psql -U postgres -d nuwaxdetailing -v ON_ERROR_STOP=1 -f schema.sql
@@ -101,15 +121,17 @@ cd backend
 npm install
 ```
 
-.env.example dosyasını .env adıyla kopyalayın ve veritabanı bağlantı bilgilerini düzenleyin.
+`.env.example` dosyasını `.env` adıyla kopyalayın ve veritabanı bağlantı bilgilerini düzenleyin.
 
 JWT_SECRET için en az 64 karakter uzunluğunda güvenli ve rastgele bir değer oluşturun.
+
+Backend sunucusunu başlatın:
 
 ```bash
 node server.js
 ```
 
-Backend adresi: http://localhost:5000
+Backend adresi: `http://localhost:5000`
 
 ### 4. Frontend Kurulumu
 
@@ -120,26 +142,49 @@ npm install
 npm run dev
 ```
 
-Frontend adresi: http://localhost:5173
+Frontend adresi: `http://localhost:5173`
+
+Frontend API adresini `VITE_API_URL` ortam değişkeni üzerinden yapılandırın.
 
 ## Geliştirilmesi Planlanan Özellikler
 
-- Sadakat puanlarının ödüle dönüştürülmesi
+- Sadakat puanlarının ödüllere dönüştürülmesi
 - Satış ve gelir analizi
 - Müşteri davranışlarının analizi
 - İş zekâsı ve raporlama paneli
 - Online ödeme entegrasyonu
 - SMS ve e-posta bildirimleri
-- Otomatik testler
-- Güvenlik testleri
-- Canlı sunucu entegrasyonu
+- Otomatik test süreçleri
+- İleri seviye güvenlik testleri
+- Yeni özelliklerin geliştirilmesi
 
 ## Projenin Durumu
 
-Proje, çalışan bir geliştirme prototipidir. Geliştirme süreci devam etmektedir ve henüz üretim ortamına hazır değildir.
+**Durum: Aktif Geliştirme**
+
+Uygulama canlı olarak yayınlanmış ve internet üzerinden erişilebilir durumdadır.
+
+Geliştirme süreci devam etmektedir. Mevcut özelliklerin test edilmesi, kullanıcı deneyiminin iyileştirilmesi ve yeni fonksiyonların eklenmesi planlanmaktadır.
+
+Canlı sürüm, geliştirme ve iyileştirme çalışmaları devam eden bir sürümdür.
 
 ## Geliştirici
 
-Necmi Altun
+**Necmi Altun**
 
-Bu proje; full-stack yazılım geliştirme, ilişkisel veritabanı tasarımı, SQL, REST API ve işletme süreçlerinin dijitalleştirilmesi alanlarındaki becerileri geliştirmek ve sergilemek amacıyla hazırlanmıştır.
+Bu proje, gerçek bir firmanın dijitalleşme ihtiyacına yönelik geliştirilen uygulamalı bir full-stack yazılım çalışmasıdır.
+
+Proje kapsamında aşağıdaki alanlarda pratik deneyim kazanılması ve teknik yetkinliklerin geliştirilmesi hedeflenmektedir:
+
+- Full-stack web geliştirme
+- İlişkisel veritabanı tasarımı
+- SQL ve PostgreSQL
+- REST API geliştirme
+- Kimlik doğrulama ve yetkilendirme
+- Uygulama güvenliği
+- Bulut ortamında yayınlama
+- İş süreçlerinin dijitalleştirilmesi
+
+---
+
+**NuWax Detailing için Necmi Altun tarafından geliştirilmektedir.**
