@@ -2,11 +2,22 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const { rateLimit } = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('./db');
 
 const app = express();
+
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 15,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Cok fazla istek. Lutfen 15 dakika sonra tekrar deneyin.' }
+});
 
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 app.use(express.json({ limit: '16kb' }));
@@ -32,7 +43,7 @@ app.get('/api/services', async (req, res) => {
 });
 
 // Kullanici kaydi
-app.post('/api/register', async (req, res) => {
+app.post('/api/register', authLimiter, async (req, res) => {
     try {
         const { full_name, email, phone, password } = req.body || {};
 
@@ -89,7 +100,7 @@ app.post('/api/register', async (req, res) => {
 });
 
 // Kullanici girisi
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', authLimiter, async (req, res) => {
     try {
         const { email, password } = req.body || {};
 
@@ -447,6 +458,7 @@ app.post('/api/appointments', authenticate, async (req, res) => {
       WHERE b.is_closed = false
         AND b.capacity = 1
         AND c.start_time > NOW()
+         AND c.start_time <= NOW() + interval '60 days'
         AND c.start_time >= (
           (c.start_time AT TIME ZONE 'Europe/Istanbul')::date
           + b.opening_time
